@@ -1,0 +1,73 @@
+<main class="mx-auto min-h-screen w-full max-w-2xl px-4 py-6">
+  <nav class="mb-4"><a routerLink="/dashboard" class="text-sm font-medium text-indigo-700 underline">Back to dashboard</a></nav>
+  <h1 class="text-2xl font-semibold text-slate-900">Categories</h1>
+
+  <p role="status" aria-live="polite" class="mt-3 min-h-5 text-sm text-emerald-800" data-testid="status">{{ status() }}</p>
+
+  <form (submit)="$event.preventDefault(); add()" novalidate class="mt-2" aria-label="Add a category">
+    <label for="new-category" class="block text-sm font-medium text-slate-800">New category name</label>
+    <div class="mt-1 flex flex-col gap-2 sm:flex-row">
+      <input id="new-category" #addInput type="text" [formControl]="addName" autocomplete="off"
+        [attr.aria-invalid]="addError() ? 'true' : null" [attr.aria-describedby]="addError() ? 'add-error' : null"
+        class="block w-full rounded-md border border-slate-400 px-3 py-2 focus:outline-2 focus:outline-indigo-600" />
+      <button type="submit" [disabled]="adding()"
+        class="rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ adding() ? 'Adding…' : 'Add' }}
+      </button>
+    </div>
+    <app-field-error id="add-error" [message]="addError()" />
+  </form>
+
+  @if (loading()) {
+    <p class="mt-8 text-slate-600" role="status" data-testid="loading">Loading categories…</p>
+  } @else if (loadError(); as text) {
+    <div class="mt-8 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert" data-testid="load-error">
+      <p>{{ text }}</p>
+      <button type="button" (click)="load()" class="mt-2 font-medium underline">Try again</button>
+    </div>
+  } @else if (items().length === 0) {
+    <p class="mt-8 rounded-md border border-slate-300 bg-slate-50 p-4 text-slate-800" data-testid="empty">
+      You have no categories yet. Create one above to start adding expenses.
+    </p>
+  } @else {
+    <ul class="mt-6 divide-y divide-slate-200 rounded-md border border-slate-300" data-testid="list">
+      @for (c of items(); track c.id) {
+        <li class="p-3" data-testid="row">
+          @if (editingId() === c.id) {
+            <form (submit)="$event.preventDefault(); saveRename(c)" novalidate [attr.aria-label]="'Rename ' + c.name">
+              <label [for]="'rename-' + c.id" class="block text-sm font-medium text-slate-800">New name for "{{ c.name }}"</label>
+              <input [id]="'rename-' + c.id" type="text" [formControl]="renameName" autocomplete="off"
+                [attr.aria-invalid]="renameError() ? 'true' : null" [attr.aria-describedby]="renameError() ? 'rename-error' : null"
+                class="mt-1 block w-full rounded-md border border-slate-400 px-3 py-2 focus:outline-2 focus:outline-indigo-600" />
+              <app-field-error id="rename-error" [message]="renameError()" />
+              <div class="mt-2 flex gap-2">
+                <button type="submit" [disabled]="renaming()" class="rounded-md bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60">
+                  {{ renaming() ? 'Saving…' : 'Save' }}
+                </button>
+                <button type="button" (click)="cancelRename()" [disabled]="renaming()" class="rounded-md border border-slate-500 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Cancel</button>
+              </div>
+            </form>
+          } @else {
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="break-words font-medium text-slate-900">{{ c.name }}</p>
+                <p class="text-sm text-slate-600">{{ c.expenseCount }} {{ c.expenseCount === 1 ? 'expense' : 'expenses' }}</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" (click)="startRename(c)" [attr.aria-label]="'Rename ' + c.name"
+                  class="rounded-md border border-slate-500 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Rename</button>
+                <button type="button" (click)="openDelete(c)" [attr.aria-label]="'Delete ' + c.name"
+                  class="rounded-md border border-red-600 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50">Delete</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (deleting(); as target) {
+    <app-delete-category-dialog [category]="target" [all]="items()" [busy]="deleteBusy()" [error]="deleteError()"
+      (confirmed)="confirmDelete($event)" (cancelled)="closeDelete()" (createRequested)="createFromDialog()" />
+  }
+</main>

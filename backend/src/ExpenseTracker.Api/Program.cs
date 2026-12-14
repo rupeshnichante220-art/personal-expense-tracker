@@ -8,6 +8,7 @@ using ExpenseTracker.Api.Http;
 using ExpenseTracker.Api.Middleware;
 using ExpenseTracker.Api.Validation;
 using ExpenseTracker.Identity;
+using ExpenseTracker.Ledger;
 using ExpenseTracker.Identity.Configuration;
 using ExpenseTracker.Persistence;
 using ExpenseTracker.SharedKernel.Errors;
@@ -34,6 +35,7 @@ builder.WebHost.ConfigureKestrel(k =>
 builder.Services.AddOptions<HostingOptions>().Bind(builder.Configuration.GetSection(HostingOptions.Section));
 builder.Services.AddOptions<CookiesOptions>().Bind(builder.Configuration.GetSection(CookiesOptions.Section));
 builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddLedgerModule(); // after Identity: replaces the Phase 1 no-op default-category provisioning
 
 // The signing key must come from a secret store / environment. Development gets an ephemeral per-process key
 // so no secret is ever committed; production refuses to start without a strong one.
@@ -73,6 +75,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.DefaultIgnore
 
 builder.Services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
 builder.Services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
+builder.Services.AddScoped<IValidator<CategoryRequest>, CategoryRequestValidator>();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddAuthRateLimiting();
 builder.Services.AddHostedService<SessionCleanupService>();

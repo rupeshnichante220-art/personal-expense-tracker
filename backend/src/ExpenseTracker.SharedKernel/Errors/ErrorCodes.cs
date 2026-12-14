@@ -16,4 +16,8 @@ public static class ErrorCodes
     public const string RateLimited = "RATE_LIMITED";
     public const string InternalError = "INTERNAL_ERROR";
     public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
+    public const string CategoryNameExists = "CATEGORY_NAME_EXISTS";
+    public const string ReplacementRequired = "REPLACEMENT_REQUIRED";
+    public const string NoReplacementAvailable = "NO_REPLACEMENT_AVAILABLE";
+    public const string InvalidReplacement = "INVALID_REPLACEMENT";
 }

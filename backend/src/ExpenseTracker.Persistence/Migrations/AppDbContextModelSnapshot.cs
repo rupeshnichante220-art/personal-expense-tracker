@@ -22,6 +22,119 @@ namespace ExpenseTracker.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_categories");
+
+                    b.HasAlternateKey("Id", "UserId")
+                        .HasName("uq_categories_id_user");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("categories", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_categories_name", "name = btrim(name) AND char_length(name) >= 1 AND name !~ '[[:cntrl:]]'");
+                        });
+                });
+
+            modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Expense", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("ExpenseDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expense_date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_expenses");
+
+                    b.HasIndex("CategoryId", "UserId");
+
+                    b.HasIndex("UserId", "CategoryId")
+                        .HasDatabaseName("ix_expenses_user_category");
+
+                    b.HasIndex("UserId", "ExpenseDate", "CreatedAt", "Id")
+                        .IsDescending(false, true, true, true)
+                        .HasDatabaseName("ix_expenses_user_date");
+
+                    NpgsqlIndexBuilderExtensions.IncludeProperties(b.HasIndex("UserId", "ExpenseDate", "CreatedAt", "Id"), new[] { "Amount", "CategoryId" });
+
+                    b.ToTable("expenses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_expenses_amount", "amount > 0 AND amount <= 9999999.99");
+
+                            t.HasCheckConstraint("ck_expenses_date", "expense_date BETWEEN DATE '1900-01-01' AND DATE '2100-12-31'");
+
+                            t.HasCheckConstraint("ck_expenses_description", "description IS NULL OR (description = btrim(description) AND char_length(description) >= 1)");
+
+                            t.HasCheckConstraint("ck_expenses_title", "title = btrim(title) AND char_length(title) >= 1 AND title !~ '[[:cntrl:]]'");
+                        });
+                });
+
             modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -145,6 +258,34 @@ namespace ExpenseTracker.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_users_full_name", "full_name = btrim(full_name) AND char_length(full_name) >= 1 AND full_name !~ '[[:cntrl:]]'");
                         });
+                });
+
+            modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Category", b =>
+                {
+                    b.HasOne("ExpenseTracker.Persistence.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_categories_user");
+                });
+
+            modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Expense", b =>
+                {
+                    b.HasOne("ExpenseTracker.Persistence.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expenses_user");
+
+                    b.HasOne("ExpenseTracker.Persistence.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId", "UserId")
+                        .HasPrincipalKey("Id", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expenses_category_owner");
                 });
 
             modelBuilder.Entity("ExpenseTracker.Persistence.Entities.Session", b =>

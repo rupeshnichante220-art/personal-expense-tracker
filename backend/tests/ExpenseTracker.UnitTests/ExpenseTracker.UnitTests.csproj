@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\ExpenseTracker.SharedKernel\ExpenseTracker.SharedKernel.csproj" />
     <ProjectReference Include="..\..\src\ExpenseTracker.Persistence\ExpenseTracker.Persistence.csproj" />
     <ProjectReference Include="..\..\src\ExpenseTracker.Identity\ExpenseTracker.Identity.csproj" />
+    <ProjectReference Include="..\..\src\ExpenseTracker.Ledger\ExpenseTracker.Ledger.csproj" />
     <ProjectReference Include="..\..\src\ExpenseTracker.Api\ExpenseTracker.Api.csproj" />
   </ItemGroup>
 

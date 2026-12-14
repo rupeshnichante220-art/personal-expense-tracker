@@ -10,6 +10,7 @@
     <ProjectReference Include="..\ExpenseTracker.SharedKernel\ExpenseTracker.SharedKernel.csproj" />
     <ProjectReference Include="..\ExpenseTracker.Persistence\ExpenseTracker.Persistence.csproj" />
     <ProjectReference Include="..\ExpenseTracker.Identity\ExpenseTracker.Identity.csproj" />
+    <ProjectReference Include="..\ExpenseTracker.Ledger\ExpenseTracker.Ledger.csproj" />
   </ItemGroup>
 
   <ItemGroup>

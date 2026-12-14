@@ -1,5 +1,6 @@
 using System.Reflection;
 using ExpenseTracker.Identity;
+using ExpenseTracker.Ledger.Categories;
 using ExpenseTracker.Persistence;
 using ExpenseTracker.SharedKernel.Errors;
 
@@ -29,6 +30,15 @@ public class LayeringTests
     public void Identity_references_only_SharedKernel_and_Persistence() =>
         Assert.All(ProjectReferences(typeof(AuthService).Assembly),
             n => Assert.Contains(n, new[] { "ExpenseTracker.SharedKernel", "ExpenseTracker.Persistence" }));
+
+    [Fact]
+    public void Ledger_references_only_SharedKernel_and_Persistence() =>
+        Assert.All(ProjectReferences(typeof(CategoryService).Assembly),
+            n => Assert.Contains(n, new[] { "ExpenseTracker.SharedKernel", "ExpenseTracker.Persistence" }));
+
+    [Fact]
+    public void Identity_does_not_reference_Ledger_directly() =>
+        Assert.DoesNotContain("ExpenseTracker.Ledger", ProjectReferences(typeof(AuthService).Assembly)); // only the ICategoryProvisioning seam in SharedKernel
 
     [Fact]
     public void Identity_does_not_read_http_context_or_request_data()
